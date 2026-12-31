@@ -337,8 +337,13 @@ if(D.depot){
 
   /* marks "already in the depot" live in this browser's storage */
   const DKEY='sf-depot-done';
-  let done=new Set();
-  try{const a=JSON.parse(localStorage.getItem(DKEY)||'[]');if(Array.isArray(a))done=new Set(a.filter(c=>needSet.has(c)))}catch(e){}
+  /* a browser without saved marks starts from what is already loaded into the shared depot */
+  const DDEF=['Desc_IronPlate_C','Desc_IronRod_C','Desc_Wire_C','Desc_Cable_C','Desc_Cement_C','Desc_IronPlateReinforced_C',
+    'Desc_Silica_C','Desc_QuartzCrystal_C','Desc_HighSpeedWire_C','Desc_CopperSheet_C','Desc_Rotor_C','Desc_ModularFrame_C',
+    'Desc_CircuitBoardHighSpeed_C','Desc_SteelPlate_C','Desc_SteelPipe_C','Desc_SteelPlateReinforced_C','Desc_Motor_C',
+    'Desc_Plastic_C','Desc_Rubber_C','Desc_HighSpeedConnector_C','Desc_ModularFrameHeavy_C'];
+  let done=new Set(DDEF.filter(c=>needSet.has(c)));
+  try{const v=localStorage.getItem(DKEY);if(v!==null){const a=JSON.parse(v);if(Array.isArray(a))done=new Set(a.filter(c=>needSet.has(c)))}}catch(e){}
   const dneed=document.getElementById('dneed'),dprog=document.getElementById('dprog'),dreset=document.getElementById('dreset');
   let resetArmed=0;
   const paint=()=>{

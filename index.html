@@ -117,8 +117,6 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .dhead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-bottom:6px}
 .dhead h3{margin:0}
 .dprog{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
-.bt-s{margin-left:auto;min-height:38px;padding:0 16px;border:1px solid var(--line2);border-radius:2px;background:var(--panel2);color:var(--ink);font-size:15px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;cursor:pointer}
-.bt-s:hover{border-color:var(--org-l);color:var(--org-t)}
 .tg{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:2px 9px 2px 4px;border:1px solid var(--line);border-radius:2px;background:var(--panel2);color:var(--ink);font:inherit;font-size:14px;line-height:1.35;cursor:pointer;text-align:left}
 .tg .ic{width:36px;height:36px}
 .tg:hover{border-color:var(--line2)}
@@ -156,7 +154,7 @@ footer.band{padding-top:0}
 footer .in{position:relative;margin:0 auto;padding-top:20px}
 footer .in::before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:var(--hz)}
 /* condensed caps: font-stretch picks Bahnschrift's condensed width (font-variation-settings does not reach a system font); the counters inside keep the text face */
-h1,h2,h3,h4,.toc a,.acc summary,.big,.stl,.bt-s,.bar b{font-family:var(--fh);font-stretch:75%}
+h1,h2,h3,h4,.toc a,.acc summary,.big,.stl,.bar b{font-family:var(--fh);font-stretch:75%}
 .acc summary small,.dn,.dg h4 small{font-family:var(--fb);font-stretch:100%}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:13px}.stack td:empty{display:none}.stack td.empty{padding-inline-start:0}.kv{grid-template-columns:minmax(0,1fr)}.kv dd{margin:-4px 0 6px}.toc a{padding:0 18px;font-size:15px}}
 @media print{
@@ -169,7 +167,7 @@ h1,h2,h3,h4,.toc a,.acc summary,.big,.stl,.bt-s,.bar b{font-family:var(--fh);fon
 @media(prefers-reduced-motion:no-preference){
 html{scroll-behavior:smooth;interpolate-size:allow-keywords}
 .toc a{transition:background-color .15s,color .15s}
-.tg,.tg .ck,.bt-s,.ib{transition:background-color .15s,border-color .15s,color .15s}
+.tg,.tg .ck,.ib{transition:background-color .15s,border-color .15s,color .15s}
 .acc summary{transition:background-color .15s}
 .acc::details-content{block-size:0;overflow:hidden;transition:block-size .28s ease,content-visibility .28s allow-discrete}
 .acc[open]::details-content{block-size:auto}
@@ -327,36 +325,26 @@ if(D.depot){
   const needSet=new Set(dp.need.map(x=>x[0]));
   document.getElementById('depot').innerHTML=
     `<p class="dlead">Строительная пушка, <span class="tipped"${tip(nm(dp.bench))}>${esc(nm(dp.bench).toLowerCase())}</span> и <span class="tipped"${tip(nm(dp.workshop))}>${esc(nm(dp.workshop).toLowerCase())}</span> берут материалы прямо из хранилища. Цели ХАБа, космический лифт и ММА — нет, туда сдавай из инвентаря. На каждый предмет хранилище держит 1 стек, исследования в ММА расширяют до 5.</p>`+
-    `<div class="dhead"><h3>Нужно для строительства <small class="dn">${dp.need.length}</small></h3><span class="dprog" id="dprog" aria-live="polite"></span><button type="button" class="bt-s" id="dreset" hidden>Сбросить отметки</button></div>`+
-    `<p class="nt" style="margin:0 0 10px">Нажми на предмет, когда он уже загружается в хранилище, — отметка сохранится в этом браузере.</p>`+
+    `<div class="dhead"><h3>Нужно для строительства <small class="dn">${dp.need.length}</small></h3><span class="dprog" id="dprog" aria-live="polite"></span></div>`+
+    `<p class="nt" style="margin:0 0 10px">Отмечено то, что уже загружается в хранилище. Кликом можно переключить отметку — после обновления страницы всё вернётся как было.</p>`+
     `<div id="dneed">${stages.map(([s,l])=>`<div class="stg"><span class="stl">${esc(s)}</span><div class="chips">${l.map(c=>`<button type="button" class="tg" data-c="${esc(c)}" aria-pressed="false"${tip(useTip[c])}>${ic(c)}<span>${esc(nm(c))}</span><i class="ck" aria-hidden="true"></i></button>`).join('')}</div></div>`).join('')}</div>`+
     `<details class="acc" style="margin-top:22px"><summary>Не нужно для строительства <small>${total}</small></summary><div class="dpad">`+
       `<div class="dgrid">${dp.skip.map(([g,l])=>`<div class="dg"><h4>${esc(g)} <small>${l.length}</small></h4><div class="chips">${l.map(chip).join('')}</div></div>`).join('')}</div>`+
       `<p class="nt" style="margin:0">Жидкостей в списке нет: в хранилище они попадают только в канистрах и баллонах. Если крафтишь снаряжение на верстаке или в мастерской, его материалы тоже берутся из хранилища — их можно загрузить.</p>`+
     `</div></details>`;
 
-  /* marks "already in the depot" live in this browser's storage */
-  const DKEY='sf-depot-done';
-  /* a browser without saved marks starts from what is already loaded into the shared depot */
+  /* what is already loaded into the shared depot; clicks toggle marks until the page reloads, nothing is stored */
   const DDEF=['Desc_IronPlate_C','Desc_IronRod_C','Desc_Wire_C','Desc_Cable_C','Desc_Cement_C','Desc_IronPlateReinforced_C',
     'Desc_Silica_C','Desc_QuartzCrystal_C','Desc_HighSpeedWire_C','Desc_CopperSheet_C','Desc_Rotor_C','Desc_ModularFrame_C',
     'Desc_CircuitBoardHighSpeed_C','Desc_SteelPlate_C','Desc_SteelPipe_C','Desc_SteelPlateReinforced_C','Desc_Motor_C',
-    'Desc_Plastic_C','Desc_Rubber_C','Desc_HighSpeedConnector_C','Desc_ModularFrameHeavy_C'];
-  let done=new Set(DDEF.filter(c=>needSet.has(c)));
-  try{const v=localStorage.getItem(DKEY);if(v!==null){const a=JSON.parse(v);if(Array.isArray(a))done=new Set(a.filter(c=>needSet.has(c)))}}catch(e){}
-  const dneed=document.getElementById('dneed'),dprog=document.getElementById('dprog'),dreset=document.getElementById('dreset');
-  let resetArmed=0;
+    'Desc_Plastic_C','Desc_Rubber_C','Desc_HighSpeedConnector_C','Desc_Computer_C','Desc_ModularFrameHeavy_C'];
+  const done=new Set(DDEF.filter(c=>needSet.has(c)));
+  const dneed=document.getElementById('dneed'),dprog=document.getElementById('dprog');
   const paint=()=>{
     for(const b of dneed.querySelectorAll('.tg'))b.setAttribute('aria-pressed',String(done.has(b.dataset.c)));
     dprog.textContent=`Готово: ${done.size} из ${dp.need.length}`;
-    dreset.hidden=!done.size;
   };
-  const save=()=>{try{localStorage.setItem(DKEY,JSON.stringify([...done]))}catch(e){}};
-  dneed.addEventListener('click',e=>{const b=e.target.closest('.tg');if(!b)return;const c=b.dataset.c;if(done.has(c))done.delete(c);else done.add(c);save();paint()});
-  dreset.addEventListener('click',()=>{
-    if(!resetArmed){dreset.textContent='Точно сбросить все?';resetArmed=setTimeout(()=>{dreset.textContent='Сбросить отметки';resetArmed=0},3000);return}
-    clearTimeout(resetArmed);resetArmed=0;dreset.textContent='Сбросить отметки';done.clear();save();paint();
-  });
+  dneed.addEventListener('click',e=>{const b=e.target.closest('.tg');if(!b)return;const c=b.dataset.c;if(done.has(c))done.delete(c);else done.add(c);paint()});
   paint();
 }
 
